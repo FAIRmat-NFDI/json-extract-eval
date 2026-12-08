@@ -24,13 +24,13 @@ from copy import deepcopy
 from typing import cast
 
 from json_extract_eval.core.comparators.batch import process_batches
+from json_extract_eval.core.field_result import FieldResult
 from json_extract_eval.core.record import (
     RunResult,
     build_record_result,
     build_run_result,
 )
 from json_extract_eval.core.schema import SchemaNode, parse_eval_schema
-from json_extract_eval.core.field_result import FieldResult
 from json_extract_eval.core.scoring import score_record
 
 # Type alias for post-processing hooks
