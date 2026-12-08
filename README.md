@@ -1,6 +1,6 @@
 # JSON Extract Eval
 
-extract-eval gives you per-field precision/recall/F1 for LLM JSON extraction.
+json-extract-eval gives you per-field precision/recall/F1 for LLM JSON extraction.
 
 ## Why This Package
 
@@ -36,12 +36,17 @@ This package helps you:
 ## Installation
 
 ```bash
-pip install -e .                       # core only
-pip install -e ".[dev]"                # core + dev tools
-pip install -e ".[dev,methodology]"    # + IAA, contamination, shift detection
+pip install json-extract-eval              # core only
+pip install "json-extract-eval[batch]"     # + LLM semantic judge (Groq client)
 ```
 
-Requires Python >= 3.10.
+Requires Python >= 3.11.
+
+For development, install from a clone:
+
+```bash
+pip install -e ".[dev,batch]"
+```
 
 ## Quick Start
 
