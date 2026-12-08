@@ -37,7 +37,7 @@ This package helps you:
 
 ```bash
 pip install json-extract-eval              # core only
-pip install "json-extract-eval[batch]"     # + LLM semantic judge (Groq client)
+pip install "json-extract-eval[groq]"      # + LLM semantic judge (Groq client)
 ```
 
 Requires Python >= 3.11.
@@ -45,7 +45,7 @@ Requires Python >= 3.11.
 For development, install from a clone:
 
 ```bash
-pip install -e ".[dev,batch]"
+pip install -e ".[dev,groq]"
 ```
 
 ## Quick Start

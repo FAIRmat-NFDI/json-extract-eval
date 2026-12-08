@@ -24,10 +24,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: pyproject.toml
-      - name: Install package with dev and batch extras
+      - name: Install package with dev and groq extras
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev,batch]"
+          python -m pip install -e ".[dev,groq]"
       - name: Run tests
         run: python -m pytest --cov=json_extract_eval --cov-report=term-missing
 
