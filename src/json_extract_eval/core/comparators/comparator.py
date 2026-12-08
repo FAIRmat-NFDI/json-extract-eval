@@ -6,7 +6,8 @@ Two kinds of comparator:
 
 - ``BatchComparator``: compare many fields at once.
 
-- ``CompoundComparator``: is a special kind of BatchComparator, it compares multiple compound fields.
+- ``CompoundComparator``: is a special kind of BatchComparator, it compares multiple
+  compound fields.
 """
 
 from abc import ABC, abstractmethod
@@ -204,7 +205,8 @@ class CompoundComparator(BatchComparator):
 
     def __call__(self, items: list[BatchItem]) -> list[ComparatorResult | None]:
         # Group items by parent path of this compound key
-        by_parent: dict[str, list[tuple[int, BatchItem]]] = {} # int is used for mapping the by_parent back to the items
+        # int is used for mapping the by_parent back to the items
+        by_parent: dict[str, list[tuple[int, BatchItem]]] = {}
         for i, item in enumerate(items):
             parent = item.path.rsplit(".", 1)[0] if "." in item.path else ""
             by_parent.setdefault(parent, []).append((i, item))
@@ -221,7 +223,8 @@ class CompoundComparator(BatchComparator):
                 fields[field_name] = (idx, item)
 
             # Check all expected fields are present
-            # todo: rethink if do it this way or its ok to have missing key as long as the gold==extracted
+            # todo: rethink if do it this way or its ok to have missing key as long as
+            # the gold==extracted
             missing = [f for f in self.fields if f not in fields]
             if missing:
                 for idx, _ in group:

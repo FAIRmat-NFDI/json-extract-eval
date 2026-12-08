@@ -21,15 +21,16 @@ by default. Register them yourself before calling evaluate():
 
 from collections.abc import Callable
 from copy import deepcopy
+from typing import cast
 
 from json_extract_eval.core.comparators.batch import process_batches
+from json_extract_eval.core.field_result import FieldResult
 from json_extract_eval.core.record import (
     RunResult,
     build_record_result,
     build_run_result,
 )
 from json_extract_eval.core.schema import SchemaNode, parse_eval_schema
-from json_extract_eval.core.field_result import FieldResult
 from json_extract_eval.core.scoring import score_record
 
 # Type alias for post-processing hooks
@@ -117,8 +118,10 @@ def evaluate(
         )
 
     tree = parse_eval_schema(deepcopy(schema))
-    pairs: list[tuple[str | int, dict[str, object], dict[str, object]]] = [
-        (g[id_field] if id_field else i, g, e)
-        for i, (g, e) in enumerate(zip(gold, extracted, strict=True))
-    ]
+    pairs: list[tuple[str | int, dict[str, object], dict[str, object]]] = []
+    for i, (g, e) in enumerate(zip(gold, extracted, strict=True)):
+        # The id type is not checked here: validate_gold is the place that
+        # rejects ids that are not a string or integer.
+        record_id = cast(str | int, g[id_field]) if id_field else i
+        pairs.append((record_id, g, e))
     return _run_evaluation(pairs, tree, post_process=post_process)

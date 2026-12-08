@@ -1492,7 +1492,9 @@ class TestListValuedType:
         assert results[0].status == "mismatch"
 
     def test_multi_type_custom_comparator(self) -> None:
-        def cmp_loose(gold: object, extracted: object, params: dict[str, object]) -> ComparatorResult:
+        def cmp_loose(
+            gold: object, extracted: object, params: dict[str, object]
+        ) -> ComparatorResult:
             return ComparatorResult(score=1.0, comparator="loose")
 
         register("loose", cmp_loose)

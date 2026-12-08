@@ -13,7 +13,7 @@ from typing import Literal
 from json_extract_eval.core.comparators.batch import process_batches
 from json_extract_eval.core.comparators.comparator import BatchComparator
 from json_extract_eval.core.comparators.registry import get_comparator
-from json_extract_eval.core.field_result import FieldResult
+from json_extract_eval.core.field_result import FieldResult, FieldStatus
 from json_extract_eval.core.schema import SchemaNode
 from json_extract_eval.core.transforms.registry import get_transform
 from json_extract_eval.core.transforms.transform import TransformSpec
@@ -370,7 +370,7 @@ def _score_array_hungarian(
 
     matched_gold: set[int] = set()
     matched_ext: set[int] = set()
-    for i, j in zip(row_ind, col_ind):
+    for i, j in zip(row_ind, col_ind, strict=True):
         # Only count as matched if the pair has a positive score.
         # A pair with F1=0 means no fields matched — treat as
         # unmatched (omission + hallucination) rather than a bad match.
@@ -652,7 +652,7 @@ def _score_leaf(
     # Per-field comparator: call inline
     result = comparator_fn(gold_transformed, extracted_transformed, node.comparator.params)
 
-    status = "match" if result.score == 1.0 else "mismatch"
+    status: FieldStatus = "match" if result.score == 1.0 else "mismatch"
 
     return FieldResult(
         path=node.path,

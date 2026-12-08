@@ -31,8 +31,8 @@ from json_extract_eval.core.comparators.registry import (
     _clear_registry,
     register,
 )
-from json_extract_eval.core.schema import SchemaNode
 from json_extract_eval.core.field_result import FieldResult
+from json_extract_eval.core.schema import SchemaNode
 from json_extract_eval.evaluator import evaluate
 
 # Minimal empty tree for process_batches tests that don't need real schema params.
@@ -248,7 +248,9 @@ class TestProcessBatches:
             def __call__(self, items: list[BatchItem]) -> list[ComparatorResult | None]:
                 return [
                     ComparatorResult(score=1.0, comparator="skipper"),
-                    ComparatorResult(score=0.0, comparator="skipper", reason="supporting", skip=True),
+                    ComparatorResult(
+                        score=0.0, comparator="skipper", reason="supporting", skip=True
+                    ),
                 ]
         register("skipper", SkipHandler())
 

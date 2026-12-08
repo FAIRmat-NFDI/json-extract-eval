@@ -122,7 +122,7 @@ class GroqJudge:
                 for placeholders.
         """
         try:
-            from groq import Groq  # type: ignore[import-not-found]
+            from groq import Groq
         except ImportError as exc:
             raise ImportError(
                 "GroqJudge requires the 'groq' package. "

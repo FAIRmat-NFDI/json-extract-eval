@@ -77,11 +77,13 @@ def compare_numeric(gold: Any, extracted: Any, params: dict[str, Any]) -> Compar
             )
         return ComparatorResult(score=1.0, comparator="numeric")
 
-    if abs_ is not None:
-        if diff > abs_:
-            return ComparatorResult(
-                score=0.0,
-                comparator="numeric",
-                reason=f"absolute error exceeds {abs_}",
-            )
-        return ComparatorResult(score=1.0, comparator="numeric")
+    # Only the absolute tolerance is left: the "neither" and "rel" cases
+    # returned above.
+    assert abs_ is not None
+    if diff > abs_:
+        return ComparatorResult(
+            score=0.0,
+            comparator="numeric",
+            reason=f"absolute error exceeds {abs_}",
+        )
+    return ComparatorResult(score=1.0, comparator="numeric")
