@@ -32,3 +32,5 @@ htmlcov/
 
 env
 docs/
+data/
+*.key
