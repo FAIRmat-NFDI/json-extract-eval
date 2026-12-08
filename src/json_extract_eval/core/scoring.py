@@ -370,7 +370,7 @@ def _score_array_hungarian(
 
     matched_gold: set[int] = set()
     matched_ext: set[int] = set()
-    for i, j in zip(row_ind, col_ind):
+    for i, j in zip(row_ind, col_ind, strict=True):
         # Only count as matched if the pair has a positive score.
         # A pair with F1=0 means no fields matched — treat as
         # unmatched (omission + hallucination) rather than a bad match.

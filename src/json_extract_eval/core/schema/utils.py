@@ -10,7 +10,7 @@ No x-eval-* knowledge -- these functions operate on structure only.
 """
 
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from pathlib import Path
 
 
@@ -95,7 +95,8 @@ def get_children(
         child_path = f"{path}[]"
         # "[]" is a special field name for array items, to distinguish
         # from object properties named "items"
-        # do not add . between path and [] like child_path = f"{path}.[]" if path else "[]" to distinguish field name called "[]"
+        # do not add . between path and [] like child_path = f"{path}.[]" if path else "[]"
+        # to distinguish field name called "[]"
         children.append(("[]", items, child_path))
 
     return children
@@ -131,7 +132,9 @@ def get_node_at_path(
     for part in parts:
         if node is None:
             return None
-        if part == "[]": # if field name is "[]", the path will be "[].", which means the part will not be "[]", items will not be confused with a field name called "[]"
+        # if field name is "[]", the path will be "[].", which means the part will not
+        # be "[]", items will not be confused with a field name called "[]"
+        if part == "[]":
             items = node.get("items")
             node = items if isinstance(items, dict) else None
         else:

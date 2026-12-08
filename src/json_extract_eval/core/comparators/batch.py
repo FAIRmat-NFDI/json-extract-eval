@@ -35,8 +35,8 @@ from json_extract_eval.core.comparators.comparator import (
     ComparatorResult,
 )
 from json_extract_eval.core.comparators.registry import get_comparator
-from json_extract_eval.core.schema import SchemaNode
 from json_extract_eval.core.field_result import FieldResult
+from json_extract_eval.core.schema import SchemaNode
 
 logger = logging.getLogger(__name__)
 
