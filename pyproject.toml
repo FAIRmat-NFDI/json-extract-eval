@@ -9,12 +9,40 @@ packages = ["src/json_extract_eval"]
 name = "json-extract-eval"
 version = "0.1.0"
 description = "Domain-agnostic benchmark for evaluating LLM JSON extraction"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [
+    { name = "Yaru Wang", email = "wangyaru@physik.hu-berlin.de" },
+    { name = "Sharat Patil", email = "sharat.patil@physik.hu-berlin.de" },
+]
+maintainers = [
+    { name = "Yaru Wang", email = "wangyaru@physik.hu-berlin.de" },
+    { name = "Nathan Daelman", email = "nathan.daelman@physik.hu-berlin.de" },
+]
+keywords = [
+    "llm-evaluation",
+    "json-extraction",
+    "structured-output",
+    "information-extraction",
+    "precision-recall",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 requires-python = ">=3.11"
 dependencies = [
     "jsonref>=1.1.0",
     "jsonschema>=4.0",
     "scipy>=1.10",
 ]
+
+[project.urls]
+Homepage = "https://github.com/FAIRmat-NFDI/json-extract-eval"
 
 [project.optional-dependencies]
 batch = [
