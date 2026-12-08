@@ -204,7 +204,12 @@ class TestInferSchema:
                         {
                             "id": "S4",
                             "measurements": [
-                                {"property": "thickness", "value": 120.0, "unit": "nm", "error_bar": 5.0},
+                                {
+                                    "property": "thickness",
+                                    "value": 120.0,
+                                    "unit": "nm",
+                                    "error_bar": 5.0,
+                                },
                                 {"property": "roughness", "value": 2.1},
                             ],
                         },

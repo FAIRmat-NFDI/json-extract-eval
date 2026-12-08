@@ -5,7 +5,6 @@ from json_extract_eval.core.record import (
     build_run_result,
 )
 
-
 # --- build_record_result ---
 
 
@@ -15,7 +14,8 @@ class TestBuildRecordResult:
             FieldResult("name", 1.0, "exact", "Alice", "Alice", "match"),
             FieldResult("age", 1.0, "numeric", 30, 30, "match"),
         ]
-        r = build_record_result(0, fields, {"name": "Alice", "age": 30}, {"name": "Alice", "age": 30})
+        record = {"name": "Alice", "age": 30}
+        r = build_record_result(0, fields, record, dict(record))
         assert r.precision == 1.0
         assert r.recall == 1.0
         assert r.f1 == 1.0

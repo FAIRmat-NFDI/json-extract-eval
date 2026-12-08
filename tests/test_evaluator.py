@@ -1,5 +1,7 @@
 from copy import deepcopy
 
+import pytest
+
 from json_extract_eval.core.schema import annotate_xeval, infer_schema
 from json_extract_eval.evaluator import evaluate
 
@@ -120,15 +122,12 @@ class TestEvaluate:
             "type": "object",
             "properties": {"name": {"type": "string"}},
         })
-        try:
+        with pytest.raises(ValueError, match="length"):
             evaluate(
                 [{"name": "A"}],
                 [{"name": "A"}, {"name": "B"}],
                 schema=schema,
             )
-            assert False, "Should have raised"
-        except ValueError as e:
-            assert "length" in str(e).lower()
 
     def test_nested_schema(self) -> None:
         schema = _eval_schema({

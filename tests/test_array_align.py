@@ -17,6 +17,7 @@ from json_extract_eval.core.comparators.comparator import (
 from json_extract_eval.core.comparators.registry import _clear_registry, register
 from json_extract_eval.core.schema import (
     SchemaError,
+    SchemaNode,
     annotate_xeval,
     parse_eval_schema,
 )
@@ -24,7 +25,7 @@ from json_extract_eval.core.scoring import score_record
 from json_extract_eval.evaluator import evaluate
 
 
-def _make_schema(raw: dict[str, object]) -> "SchemaNode":
+def _make_schema(raw: dict[str, object]) -> SchemaNode:
     annotate_xeval(raw)
     return parse_eval_schema(raw)
 
