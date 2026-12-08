@@ -136,5 +136,5 @@ def get_node_at_path(
             node = items if isinstance(items, dict) else None
         else:
             props = node.get("properties")
-            node = props.get(part) if isinstance(props, dict) else None  # type: ignore[union-attr]
+            node = props.get(part) if isinstance(props, dict) else None
     return node

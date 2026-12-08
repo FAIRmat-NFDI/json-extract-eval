@@ -75,7 +75,7 @@ def reset_type_defaults() -> None:
 
 
 
-def parse_xeval_entry(entry: str | dict[str, object]) -> tuple[str, dict[str, object]]:
+def parse_xeval_entry(entry: object) -> tuple[str, dict[str, object]]:
     """Parse the two-shape config rule into ``(function name, function params)``.
 
     String form: ``"exact"`` -> ``("exact", {})``.
