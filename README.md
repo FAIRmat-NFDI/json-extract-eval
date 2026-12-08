@@ -84,7 +84,7 @@ for path, agg in result.per_field.items():
           f"mismatches={agg.mismatches}  omissions={agg.omissions}")
 ```
 
-For more details, please check examples in `examples/`.
+For more details, please check examples in [`examples/`](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples).
 ---
 
 ## Key Concepts
@@ -204,15 +204,15 @@ Built-in comparators (registered by default):
 
 | Comparator | Use case | Score |
 |------------|----------|-------|
-| [`exact`](src/json_extract_eval/core/comparators/exact.py#L6) | Booleans, enums, IDs, short strings | 0 or 1. Strict type and value equality. |
-| [`numeric`](src/json_extract_eval/core/comparators/numeric.py#L7) | Numbers | 0 or 1. Within tolerance = 1, outside = 0. Default: exact equality. |
-| [`oneof`](src/json_extract_eval/core/comparators/oneof.py#L6) | Fields with known acceptable synonyms | 1 if extracted matches any value in list, 0 otherwise. |
+| [`exact`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/comparators/exact.py#L6) | Booleans, enums, IDs, short strings | 0 or 1. Strict type and value equality. |
+| [`numeric`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/comparators/numeric.py#L7) | Numbers | 0 or 1. Within tolerance = 1, outside = 0. Default: exact equality. |
+| [`oneof`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/comparators/oneof.py#L6) | Fields with known acceptable synonyms | 1 if extracted matches any value in list, 0 otherwise. |
 
 Provided batch comparator (must be registered by the user before use):
 
 | Comparator | Use case | Score |
 |------------|----------|-------|
-| [`semantic`](src/json_extract_eval/batch/semantic_comparator.py#L28) | Free-text fields (paraphrases, synonyms) | 0 or 1. Uses an LLM judge. Short-circuits on exact string match. See `examples/04_example_semantic`. |
+| [`semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/batch/semantic_comparator.py#L29) | Free-text fields (paraphrases, synonyms) | 0 or 1. Uses an LLM judge. Short-circuits on exact string match. See [`examples/04_example_semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb). |
 
 Schema examples:
 
@@ -293,7 +293,7 @@ What this means for everything below that node:
 
 Contrast with a **compound comparator** (below), which couples a few *sibling* leaves while
 the other fields in the same object keep their own comparators and results. See the last
-section of `examples/05_example_compound.ipynb` for the two side by side.
+section of [`examples/05_example_compound.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) for the two side by side.
 
 ### Batch Comparators
 
@@ -302,11 +302,11 @@ in a record that use them and score them together in one call. Two use cases:
 
 - **LLM judge** (`semantic`): batches multiple free-text fields into one API call for
   cost efficiency and consistency.
-- **Compound comparators** ([`CompoundComparator`](src/json_extract_eval/core/comparators/comparator.py#L104)): groups sibling fields (e.g. `surname` + `name`) and scores
+- **Compound comparators** ([`CompoundComparator`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/comparators/comparator.py#L98)): groups sibling fields (e.g. `surname` + `name`) and scores
   them as a unit.
 
-Batch comparators are not registered by default. See `examples/04_example_semantic.ipynb` and
-`examples/05_example_compound.ipynb` in the examples.
+Batch comparators are not registered by default. See [`examples/04_example_semantic.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb) and
+[`examples/05_example_compound.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) in the examples.
 
 Use `overwrite=True` to replace an existing custom registration (e.g. in notebooks):
 `register("date", compare_date, overwrite=True)`. Built-in comparators (`exact`,
@@ -323,12 +323,12 @@ Transforms receive every value, including `null`: the built-ins below no-op on
 
 | Transform | Params | What it does |
 |-----------|--------|-------------|
-| [`lowercase`](src/json_extract_eval/core/transforms/builtins.py#L5) | -- | Convert to lowercase |
-| [`strip`](src/json_extract_eval/core/transforms/builtins.py#L13) | -- | Strip leading/trailing whitespace |
-| [`normalize_whitespace`](src/json_extract_eval/core/transforms/builtins.py#L22) | -- | Collapse multiple spaces/newlines to single space |
-| [`sort_tokens`](src/json_extract_eval/core/transforms/builtins.py#L33) | -- | Alphabetize whitespace-separated tokens |
-| [`round_digits`](src/json_extract_eval/core/transforms/builtins.py#L44) | `{"digits": int}` | Round numeric value to N decimal places |
-| [`type_convert`](src/json_extract_eval/core/transforms/builtins.py#L99) | `{"to": "float"\|"int"\|"str"\|"bool"}` | Convert value to the given type |
+| [`lowercase`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/transforms/builtins.py#L5) | -- | Convert to lowercase |
+| [`strip`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/transforms/builtins.py#L13) | -- | Strip leading/trailing whitespace |
+| [`normalize_whitespace`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/transforms/builtins.py#L22) | -- | Collapse multiple spaces/newlines to single space |
+| [`sort_tokens`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/transforms/builtins.py#L33) | -- | Alphabetize whitespace-separated tokens |
+| [`round_digits`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/transforms/builtins.py#L44) | `{"digits": int}` | Round numeric value to N decimal places |
+| [`type_convert`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/core/transforms/builtins.py#L99) | `{"to": "float"\|"int"\|"str"\|"bool"}` | Convert value to the given type |
 
 Schema: `"x-eval-transform": ["strip", "lowercase"]`
 
@@ -348,7 +348,7 @@ extracted element?
 After alignment, matched pairs are scored recursively. Unmatched gold elements are
 omissions. Unmatched extracted elements are hallucinations.
 
-See `examples/03_example_arrays.ipynb` in the examples.
+See [`examples/03_example_arrays.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/03_example_arrays.ipynb) in the examples.
 
 ---
 
@@ -382,7 +382,7 @@ Config syntax: both `x-eval-compare` and `x-eval-transform` entries use the same
 
 - `{"type": "string"}` -- a normal single-type field.
 - `{"type": ["string", "null"]}` -- nullable; the `null` is dropped, so this is just a `string` field (null is handled by value presence, not type).
-- `{"type": ["string", "object"]}` -- a **polymorphic** field that may take several shapes. It is scored as one value by its comparator (default `exact`; set `x-eval-compare` to a custom comparator that understands all the shapes). It is not scored structurally even if it also declares `properties`/`items`. Both `infer_schema` (when the data mixes types at one position) and `resolve_schema_references` (when it collapses an `anyOf` of typed branches) produce this form, and both leave out the inner `properties`/`items` of the object or array shapes, since they would never be scored. See `examples/miscellaneous/example_polymorphic_fields.ipynb`.
+- `{"type": ["string", "object"]}` -- a **polymorphic** field that may take several shapes. It is scored as one value by its comparator (default `exact`; set `x-eval-compare` to a custom comparator that understands all the shapes). It is not scored structurally even if it also declares `properties`/`items`. Both `infer_schema` (when the data mixes types at one position) and `resolve_schema_references` (when it collapses an `anyOf` of typed branches) produce this form, and both leave out the inner `properties`/`items` of the object or array shapes, since they would never be scored. See [`examples/miscellaneous/example_polymorphic_fields.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb).
 
 ---
 
@@ -430,20 +430,20 @@ fields your extractor struggles with.
 
 ## Examples
 
-Step-by-step Jupyter notebooks in `examples/`:
+Step-by-step Jupyter notebooks in [`examples/`](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples):
 
 | Example | What it covers |
 |---------|---------------|
-| `00_example_schema` | Getting a resolved schema (infer from gold or resolve existing schema) |
-| `01_example_simple` | Simplest evaluation -- 3 steps, no customization |
-| `02_example_customize` | Customizing the eval schema (oneof, tolerance, transforms, skip, custom comparator) |
-| `03_example_arrays` | Array alignment (ordered, key-field, Hungarian) |
-| `04_example_semantic` | Batch comparators and the LLM semantic judge |
-| `05_example_compound` | Compound comparators (grouping sibling fields), and when to use a container comparator instead |
-| `06_example_postprocess` | Post-processing: null and empty-value policy with `reclassify_nulls` |
-| `07_example_empty_values` | Empty values: transforms, a nullable comparator, and the post-handler side by side |
-| `miscellaneous/example_polymorphic_fields` | Polymorphic (multi-type) fields and resolving `anyOf` schemas |
-| `miscellaneous/example_type_defaults` | Changing the default comparator for a whole JSON type with `set_type_default` |
+| [`00_example_schema`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/00_example_schema.ipynb) | Getting a resolved schema (infer from gold or resolve existing schema) |
+| [`01_example_simple`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/01_example_simple.ipynb) | Simplest evaluation -- 3 steps, no customization |
+| [`02_example_customize`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb) | Customizing the eval schema (oneof, tolerance, transforms, skip, custom comparator) |
+| [`03_example_arrays`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/03_example_arrays.ipynb) | Array alignment (ordered, key-field, Hungarian) |
+| [`04_example_semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb) | Batch comparators and the LLM semantic judge |
+| [`05_example_compound`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) | Compound comparators (grouping sibling fields), and when to use a container comparator instead |
+| [`06_example_postprocess`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/06_example_postprocess.ipynb) | Post-processing: null and empty-value policy with `reclassify_nulls` |
+| [`07_example_empty_values`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/07_example_empty_values.ipynb) | Empty values: transforms, a nullable comparator, and the post-handler side by side |
+| [`miscellaneous/example_polymorphic_fields`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb) | Polymorphic (multi-type) fields and resolving `anyOf` schemas |
+| [`miscellaneous/example_type_defaults`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_type_defaults.ipynb) | Changing the default comparator for a whole JSON type with `set_type_default` |
 
 ---
 
