@@ -14,6 +14,12 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+# Default for every job: read-only. The build runs code selected by the tag
+# (pyproject.toml and the build backend), so it must not be able to change
+# the repository. The publish jobs replace this with id-token only.
+permissions:
+  contents: read
+
 jobs:
   build:
     name: build
