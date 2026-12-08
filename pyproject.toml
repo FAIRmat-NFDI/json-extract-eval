@@ -21,7 +21,6 @@ readme = "README.md"
 license = "Apache-2.0"
 authors = [
     { name = "Yaru Wang", email = "wangyaru@physik.hu-berlin.de" },
-    { name = "Sharat Patil", email = "sharat.patil@physik.hu-berlin.de" },
 ]
 maintainers = [
     { name = "Yaru Wang", email = "wangyaru@physik.hu-berlin.de" },
