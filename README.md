@@ -121,26 +121,26 @@ Field statuses can be changed by post-processors before metrics are computed.
 ### Scoring: Precision, Recall, F1
 
 **Precision** = matches / (matches + mismatches + hallucinations).
-"Of what the extractor produced, how much is correct?"
 
 **Recall** = matches / (matches + mismatches + omissions).
-"Of what gold expected, how much did the extractor get right?"
 
-**F1** = harmonic mean of precision and recall.
+**F1** = 2 * precision * recall / (precision + recall).
 
-Run-level metrics (`mean_precision`, `mean_recall`, `mean_f1`) are the arithmetic mean across all records.
+These three are computed for each record. One call to `evaluate()` scores a whole
+dataset, and its overall metrics (`mean_precision`, `mean_recall`, `mean_f1`) are the
+arithmetic mean of the per-record values.
 
 ### The Scoring Table
 
 | In schema? | Gold has field? | Extracted has field? | Result |
 |------------|-----------------|----------------------|--------|
-| Yes | Yes | Yes | Compare using the field's comparator (match/mismatch) |
-| Yes | Yes | No | **Omission** -- penalizes recall |
-| Yes | No | Yes | **Hallucination** -- penalizes precision |
-| Yes | No | No | Nothing -- field doesn't exist for this record |
-| No | Yes | Yes/No | **Skipped** -- no comparator exists; excluded from metrics |
-| No | No | Yes | **Hallucination** -- extractor invented an unknown field |
-| No | No | No | Nothing -- field doesn't exist for this record |
+| Yes | Yes | Yes | match or mismatch |
+| Yes | Yes | No | omission |
+| Yes | No | Yes | hallucination |
+| Yes | No | No | no result |
+| No | Yes | Yes/No | skipped |
+| No | No | Yes | hallucination |
+| No | No | No | no result |
 
 **Important:** By default, all gold fields must be defined in the eval schema, so the evaluator knows
 how to score them. A gold instance can omit a field that is in the schema (it simply won't
