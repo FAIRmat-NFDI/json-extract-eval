@@ -356,13 +356,8 @@ Config syntax: both `x-eval-compare` and `x-eval-transform` entries use the same
 - String: `"exact"` (no parameters)
 - Single-key dict: `{"numeric": {"tolerance": {"rel": 0.01}}}` (with parameters, value must be a dict)
 
-### Field types (`type`)
-
-`type` may be a single string or a **list** (JSON Schema allows both):
-
-- `{"type": "string"}` -- a normal single-type field.
-- `{"type": ["string", "null"]}` -- nullable; the `null` is dropped, so this is just a `string` field (null is handled by value presence, not type).
-- `{"type": ["string", "object"]}` -- a **polymorphic** field that may take several shapes. It is scored as one value by its comparator (default `exact`; set `x-eval-compare` to a custom comparator that understands all the shapes). It is not scored structurally even if it also declares `properties`/`items`. Both `infer_schema` (when the data mixes types at one position) and `resolve_schema_references` (when it collapses an `anyOf` of typed branches) produce this form, and both leave out the inner `properties`/`items` of the object or array shapes, since they would never be scored. See [`examples/miscellaneous/example_polymorphic_fields.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb).
+A field's `type` may also be a list, for nullable or polymorphic (multi-type) fields. See
+[`examples/miscellaneous/example_polymorphic_fields.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb).
 
 ---
 
