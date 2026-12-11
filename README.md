@@ -2,6 +2,9 @@
 
 json-extract-eval gives you per-field precision/recall/F1 for LLM JSON extraction.
 
+> **Status: alpha.** The API is not settled, and later releases may contain
+> backward-incompatible changes. See the [changelog](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/CHANGELOG.md).
+
 ## Why This Package
 
 When an LLM extracts structured data from text, you need to know: how good is it?
@@ -18,18 +21,16 @@ This package helps you:
 
 - **Per-field evaluation.** Each field is scored independently with its own comparator
   and transform chain. Custom comparators can be registered for domain-specific needs.
-- **Type-aware comparison.** Strings, numbers, booleans, arrays, and nested objects are
-  each handled appropriately (`exact`, `numeric`, `oneof`, `semantic` via LLM judge).
-- **Semantic equivalence.** Free-text fields can be judged by an LLM -- paraphrases
-  count as correct, factual disagreements don't.
-- **Diagnostic metrics.** Precision, recall, and F1 at per-record and per-field level.
-  Trace exactly which fields were missed (omissions), invented (hallucinations), or
-  wrong (mismatches). Post-processors can reclassify results before metrics are computed
-  (e.g. treating null values as absent for constrained-output tools).
+- **Type-aware and semantic comparison.** Built-in `exact`, `numeric` and `oneof`
+  comparators, plus `semantic`, an LLM judge for free-text fields where paraphrases count
+  as correct.
+- **Diagnostic metrics.** Precision, recall, and F1 per record and per field. Trace
+  exactly which fields were missed (omissions), invented (hallucinations), or wrong
+  (mismatches).
 - **Array alignment.** Ordered, key-field, or Hungarian bipartite matching for arrays
   where element order may differ.
-- **Post-processing.** Plug in custom logic to adjust how fields are scored before
-  final metrics are computed. Built-in and custom post-processors supported.
+- **Post-processing.** Reclassify results before metrics are computed, for example
+  treating null values as absent.
 - **Single source of truth.** All evaluation config lives in the schema as `x-eval-*`
   extension keys. One file, no drift.
 
@@ -68,8 +69,7 @@ annotate_xeval(eval_schema)
 
 # 2. Review and customize eval_schema (edit x-eval-* keys)
 
-# 3. Validate gold against eval_schema to catch errors and omissions
-# and parse schema to ensure no errors before evaluation.
+# 3. Check the eval schema and the gold data before evaluating
 parse_eval_schema(eval_schema)
 validate_gold(gold, eval_schema)
 
@@ -84,7 +84,22 @@ for path, agg in result.per_field.items():
           f"mismatches={agg.mismatches}  omissions={agg.omissions}")
 ```
 
-For more details, please check examples in [`examples/`](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples).
+Output:
+
+```
+F1: 0.50
+Precision: 0.50
+Recall: 0.50
+  lab_id: score=0.50  matches=1  mismatches=1  omissions=0
+  method: score=1.00  matches=2  mismatches=0  omissions=0
+  temperature: score=0.00  matches=0  mismatches=2  omissions=0
+```
+
+If you already have a JSON Schema, start from `resolve_schema_references(schema)` instead
+of `infer_schema(gold)`.
+
+For more details, please check [examples](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples).
+
 ---
 
 ## Key Concepts
@@ -97,106 +112,55 @@ For more details, please check examples in [`examples/`](https://github.com/FAIR
 | **Extracted** | LLM-produced JSON instances (what the extractor actually output) |
 | **Resolved schema** | A simplified JSON schema with only `type`, `properties`, and `items` -- no `$ref`, `allOf`, `anyOf`, etc. |
 | **Eval schema** | A resolved schema annotated with `x-eval-*` keys that tells the evaluator how to compare each field |
-| **Transform** | A preprocessing step applied to both gold and extracted values before comparison (e.g. `lowercase`, `strip`). Configured via `x-eval-transform`. |
-| **Comparator** | A function that scores one field by comparing gold and extracted values. Built-ins: `exact`, `numeric`, `oneof`. Custom comparators can be registered. |
-| **Batch comparator** | A comparator that receives all fields in a record that use it and scores them together (e.g. LLM judge for semantic comparison, or compound comparators for grouped fields like name parts). |
-| **Post-processor** | A function that reclassifies field results after scoring but before metrics are computed (e.g. treating null values as absent). |
 
 ### Default Field Statuses
 
 Every leaf field gets one of these statuses after scoring:
 
-| Status | What happened                                                               | Effect on metrics |
-|--------|-----------------------------------------------------------------------------|-------------------|
-| **match** | Both sides present, values equivalent                                       | Raises both precision and recall |
-| **mismatch** | Both sides present, values differ                                           | Lowers both precision and recall |
-| **omission** | In gold but missing key from extracted                                      | Lowers recall only |
-| **hallucination** | Key not in gold but present in extracted, or not in schema but in extracted | Lowers precision only |
-| **skipped** | Field marked `x-eval-skip: true`                                            | Excluded from all metrics |
-| **pending** | Awaiting batch comparator dispatch (internal, resolved before metrics)       | Excluded from all metrics |
-| **batch_error** | Batch comparator failed for this field                                       | Excluded from all metrics |
+| Status | What happened | Effect on metrics |
+|--------|---------------|-------------------|
+| **match** | Both sides present, values equivalent | Raises both precision and recall |
+| **mismatch** | Both sides present, values differ | Lowers both precision and recall |
+| **omission** | In gold but missing from extracted | Lowers recall only |
+| **hallucination** | In extracted but not in gold | Lowers precision only |
+| **skipped** | Field marked `x-eval-skip: true`, or a gold field that is not in the schema | Excluded from all metrics |
+| **batch_error** | Batch comparator failed for this field | Excluded from all metrics |
 
 Field statuses can be changed by post-processors before metrics are computed.
 
 ### Scoring: Precision, Recall, F1
 
 **Precision** = matches / (matches + mismatches + hallucinations).
-"Of what the extractor produced, how much is correct?"
 
 **Recall** = matches / (matches + mismatches + omissions).
-"Of what gold expected, how much did the extractor get right?"
 
-**F1** = harmonic mean of precision and recall.
+**F1** = 2 * precision * recall / (precision + recall).
 
-Run-level metrics (`mean_precision`, `mean_recall`, `mean_f1`) are the arithmetic mean across all records.
+These three are computed for each record. One call to `evaluate()` scores a whole
+dataset, and its overall metrics (`mean_precision`, `mean_recall`, `mean_f1`) are the
+arithmetic mean of the per-record values.
 
 ### The Scoring Table
 
 | In schema? | Gold has field? | Extracted has field? | Result |
 |------------|-----------------|----------------------|--------|
-| Yes | Yes | Yes | Compare using the field's comparator (match/mismatch) |
-| Yes | Yes | No | **Omission** -- penalizes recall |
-| Yes | No | Yes | **Hallucination** -- penalizes precision |
-| Yes | No | No | Nothing -- field doesn't exist for this record |
-| No | Yes | Yes/No | **Skipped** -- no comparator exists; excluded from metrics |
-| No | No | Yes | **Hallucination** -- extractor invented an unknown field |
-| No | No | No | Nothing -- field doesn't exist for this record |
+| Yes | Yes | Yes | match or mismatch |
+| Yes | Yes | No | omission |
+| Yes | No | Yes | hallucination |
+| Yes | No | No | no result |
+| No | Yes | Yes/No | skipped |
+| No | No | Yes | hallucination |
+| No | No | No | no result |
 
-**Important:** By default, all gold fields must be defined in the eval schema, so the evaluator knows
-how to score them. A gold instance can omit a field that is in the schema (it simply won't
-be scored for that record). `validate_gold()` raises an error if gold has fields not in
-the schema. Pass `allow_extra_fields=True` to `validate_gold()` when gold records intentionally carry
-unscored metadata. Those fields remain visible with `status="skipped"` and a diagnostic
-reason, whether or not the extractor also returned them.
-Property names containing `.` are rejected because dots separate nested field
-paths in evaluation output. Gold property names are checked during the existing
-schema traversal, before reporting an unknown field; comparator-owned values
-remain opaque to structural validation.
+**Important:**
 
-
-
+- By default, all gold fields must be defined in the eval schema, so the evaluator knows
+  how to score them.
+- A gold instance can omit a field that is in the schema. The field is then not scored for
+  that record, unless the extractor returns it, which counts as a hallucination.
+- `validate_gold()` raises an error if gold has fields not in the schema.
 
 ---
-
-## The Workflow
-
-```
-  Gold Instances          Existing JSON Schema
-       |                        |
-       v                        v
- infer_schema()      resolve_schema_references()
-       |                        |
-       +----------+-------------+
-                  |
-                  v
-           Resolved Schema
-          (type, properties,
-           items only)
-                  |
-                  v
-         annotate_xeval()
-                  |
-                  v
-          Eval Schema (with x-eval-*)
-                  |
-                  v
-          User reviews and edits
-                  |
-                  v
-          validate_gold()          <-- recommended, otherwise, scoring may be inaccurate
-                  |
-                  v
-     evaluate(gold, extracted, schema)
-                  |
-                  v
-             RunResult
-       (precision, recall, F1,
-        per-field breakdown,
-        per-record detail)
-```
-
----
-
 
 ## Comparators
 
@@ -212,7 +176,10 @@ Provided batch comparator (must be registered by the user before use):
 
 | Comparator | Use case | Score |
 |------------|----------|-------|
-| [`semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/batch/semantic_comparator.py#L29) | Free-text fields (paraphrases, synonyms) | 0 or 1. Uses an LLM judge. Short-circuits on exact string match. See [`examples/04_example_semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb). |
+| [`semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/src/json_extract_eval/batch/semantic_comparator.py#L29) | Free-text fields (paraphrases, synonyms) | 0 or 1. Uses an LLM judge. Identical values score 1 without calling the LLM. See [`examples/04_example_semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb). |
+
+The provided judge, `GroqJudge`, needs the `groq` extra and a `GROQ_API_KEY` environment
+variable.
 
 Schema examples:
 
@@ -231,69 +198,36 @@ then register it:
 ```python
 from json_extract_eval import ComparatorResult, register
 
-def compare_date(gold, extracted, params):
-    """Compare dates regardless of format."""
-    from datetime import datetime
-    formats = params.get("formats", ["%Y-%m-%d", "%b %d, %Y"])
-    def parse(val):
-        for fmt in formats:
-            try:
-                return datetime.strptime(str(val), fmt)
-            except ValueError:
-                continue
-        return None
-    g, e = parse(gold), parse(extracted)
-    return ComparatorResult(
-        score=1.0 if (g and e and g == e) else 0.0,
-        comparator="date",
-    )
+def compare_case_insensitive(gold, extracted, params):
+    same = str(gold).lower() == str(extracted).lower()
+    return ComparatorResult(score=1.0 if same else 0.0, comparator="case_insensitive")
 
-register("date", compare_date)
+register("case_insensitive", compare_case_insensitive)
 ```
 
-Then in the schema: `"x-eval-compare": {"date": {"formats": ["%Y-%m-%d", "%b %d, %Y"]}}`
+Then in the schema: `"x-eval-compare": "case_insensitive"`. With the dict form,
+`{"case_insensitive": {...}}`, the inner dict is passed to the function as `params`.
 
-Use `overwrite=True` to replace an existing registration:
-`register("date", compare_date, overwrite=True)`
+Use `register(..., overwrite=True)` to replace an existing custom registration (e.g. in
+notebooks). Built-in comparators (`exact`, `numeric`, `oneof`) cannot be overwritten.
+
+See "Fix 5: Custom Comparator" in
+[`examples/02_example_customize.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb).
 
 ### Container Comparators
 
-A comparator can also sit on an **object or array node**. The node is then scored as one
-unit: the comparator receives the whole value on each side (the full dict or list), decides
-however it likes, and returns a single result for that node. Use this when the unit of
-correctness is the whole object, or when the parts you want to compare together live at
-different depths (`person.full_name.surname` and `person.nickname`).
+A comparator can also sit on an **object or array node**. It then receives the whole dict
+or list on each side and returns one result, and the node counts as **one field** in
+precision, recall and F1. Its children are not scored individually, and any `x-eval-*`
+keys on them are not used.
 
-```python
-def compare_person(gold, extracted, params):
-    # gold / extracted are the complete dicts under "person"
-    same_name = gold["full_name"] == extracted["full_name"]
-    same_nick = gold.get("nickname", "").lower() == extracted.get("nickname", "").lower()
-    return ComparatorResult(score=1.0 if same_name and same_nick else 0.0, comparator="person")
+Use this when the whole object is the unit of correctness. To couple only a few sibling
+fields, use a compound comparator (below).
 
-register("person", compare_person)
-```
-
-```json
-"person": {
-  "type": "object",
-  "x-eval-compare": "person",
-  "properties": {"full_name": {"type": "object", "properties": {...}}, "nickname": {"type": "string"}}
-}
-```
-
-What this means for everything below that node:
-
-- Its children are never scored individually. Any `x-eval-compare`, `x-eval-transform` or
-  `x-eval-skip` on them is ignored, and they do not need a comparator to parse.
-- The node counts as **one field** in precision, recall and F1. A wrong object is one
-  mismatch; an object missing from extracted is one omission; one that gold lacks is one
-  hallucination. It never expands into per-property results.
-- The comparator receives raw values. Normalisation belongs inside the function.
-
-Contrast with a **compound comparator** (below), which couples a few *sibling* leaves while
-the other fields in the same object keep their own comparators and results. See the last
-section of [`examples/05_example_compound.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) for the two side by side.
+See "Fix 6: A Comparator on a Container Node" in
+[`examples/02_example_customize.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb), and the last
+section of [`examples/05_example_compound.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) for the
+two side by side.
 
 ### Batch Comparators
 
@@ -307,10 +241,6 @@ in a record that use them and score them together in one call. Two use cases:
 
 Batch comparators are not registered by default. See [`examples/04_example_semantic.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb) and
 [`examples/05_example_compound.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) in the examples.
-
-Use `overwrite=True` to replace an existing custom registration (e.g. in notebooks):
-`register("date", compare_date, overwrite=True)`. Built-in comparators (`exact`,
-`numeric`, `oneof`) cannot be overwritten.
 
 ---
 
@@ -354,10 +284,16 @@ See [`examples/03_example_arrays.ipynb`](https://github.com/FAIRmat-NFDI/json-ex
 
 ## Post-Processing
 
-Post-processors run after field scoring and can reclassify field results and influence the score matrix. Pass them to
-`evaluate(post_process=...)`.
+Post-processors run after field scoring and can change field statuses before metrics are
+computed. Pass one to `evaluate(post_process=...)`.
 
-See the `reclassify_nulls` and `propagate_batch_errors` APIs.
+Two are provided in `json_extract_eval.postprocess`:
+
+- `reclassify_nulls`: treat null, or other values you list in a `NullHandling` config, as
+  absent.
+- `propagate_batch_errors`: if one field in a batch fails, mark the whole batch as failed.
+
+See [`examples/06_example_postprocess.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/06_example_postprocess.ipynb).
 
 ---
 
@@ -367,22 +303,20 @@ All evaluation config lives in the JSON schema. No separate config file.
 
 | Key | Purpose | Default | Example |
 |-----|---------|---------|---------|
-| `x-eval-compare` | Which comparator to use | inferred from type | `"exact"`, `{"numeric": {"tolerance": {"rel": 0.01}}}` |
+| `x-eval-compare` | Which comparator to use | set by `annotate_xeval()` from the field type | `"exact"`, `{"numeric": {"tolerance": {"rel": 0.01}}}` |
 | `x-eval-skip` | Exclude field from scoring | `false` | `true` |
 | `x-eval-transform` | Preprocessing chain | none | `["lowercase", "strip"]` |
 | `x-eval-align` | Array alignment strategy | ordered | `{"match_by": "key_field", "key": "name"}` |
+
+Every scored field needs `x-eval-compare`. `annotate_xeval()` adds it where it is missing:
+`exact` for strings and booleans, `numeric` for numbers.
 
 Config syntax: both `x-eval-compare` and `x-eval-transform` entries use the same two shapes:
 - String: `"exact"` (no parameters)
 - Single-key dict: `{"numeric": {"tolerance": {"rel": 0.01}}}` (with parameters, value must be a dict)
 
-### Field types (`type`)
-
-`type` may be a single string or a **list** (JSON Schema allows both):
-
-- `{"type": "string"}` -- a normal single-type field.
-- `{"type": ["string", "null"]}` -- nullable; the `null` is dropped, so this is just a `string` field (null is handled by value presence, not type).
-- `{"type": ["string", "object"]}` -- a **polymorphic** field that may take several shapes. It is scored as one value by its comparator (default `exact`; set `x-eval-compare` to a custom comparator that understands all the shapes). It is not scored structurally even if it also declares `properties`/`items`. Both `infer_schema` (when the data mixes types at one position) and `resolve_schema_references` (when it collapses an `anyOf` of typed branches) produce this form, and both leave out the inner `properties`/`items` of the object or array shapes, since they would never be scored. See [`examples/miscellaneous/example_polymorphic_fields.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb).
+A field's `type` may also be a list, for nullable or polymorphic (multi-type) fields. See
+[`examples/miscellaneous/example_polymorphic_fields.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb).
 
 ---
 
@@ -403,47 +337,12 @@ Config syntax: both `x-eval-compare` and `x-eval-transform` entries use the same
 | `total_batch_errors` | `int` | Fields where batch comparator failed |
 | `per_field` | `dict[str, FieldAggregation]` | Per-field-path breakdown |
 
-### `RecordResult`
+Each `RecordResult` in `records` has `record_id`, `field_results`, `gold`, `extracted`,
+`precision`, `recall` and `f1`.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `record_id` | `str \| int` | Record identifier |
-| `field_results` | `list[FieldResult]` | Per-field scores and statuses |
-| `precision` | `float` | |
-| `recall` | `float` | |
-| `f1` | `float` | |
-
-### `FieldAggregation`
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `mean_score` | `float` | Average score for this field path |
-| `matches` | `int` | Correct extractions |
-| `mismatches` | `int` | Incorrect extractions |
-| `omissions` | `int` | Times this field was missing |
-| `hallucinations` | `int` | Times this field was hallucinated |
-
-The `per_field` breakdown is the primary diagnostic view -- it tells you which specific
-fields your extractor struggles with.
-
----
-
-## Examples
-
-Step-by-step Jupyter notebooks in [`examples/`](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples):
-
-| Example | What it covers |
-|---------|---------------|
-| [`00_example_schema`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/00_example_schema.ipynb) | Getting a resolved schema (infer from gold or resolve existing schema) |
-| [`01_example_simple`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/01_example_simple.ipynb) | Simplest evaluation -- 3 steps, no customization |
-| [`02_example_customize`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb) | Customizing the eval schema (oneof, tolerance, transforms, skip, custom comparator) |
-| [`03_example_arrays`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/03_example_arrays.ipynb) | Array alignment (ordered, key-field, Hungarian) |
-| [`04_example_semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb) | Batch comparators and the LLM semantic judge |
-| [`05_example_compound`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) | Compound comparators (grouping sibling fields), and when to use a container comparator instead |
-| [`06_example_postprocess`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/06_example_postprocess.ipynb) | Post-processing: null and empty-value policy with `reclassify_nulls` |
-| [`07_example_empty_values`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/07_example_empty_values.ipynb) | Empty values: transforms, a nullable comparator, and the post-handler side by side |
-| [`miscellaneous/example_polymorphic_fields`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb) | Polymorphic (multi-type) fields and resolving `anyOf` schemas |
-| [`miscellaneous/example_type_defaults`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_type_defaults.ipynb) | Changing the default comparator for a whole JSON type with `set_type_default` |
+Each `FieldAggregation` in `per_field` has `mean_score`, `matches`, `mismatches`,
+`omissions`, `hallucinations`, `precision`, `recall` and `f1`. This breakdown is the
+primary diagnostic view: it tells you which specific fields your extractor struggles with.
 
 ---
 
@@ -460,4 +359,9 @@ Step-by-step Jupyter notebooks in [`examples/`](https://github.com/FAIRmat-NFDI/
 | `validate_gold(gold, schema, ..., strict_types=False)` | Validate gold against schema (extra-field errors; type mismatches warn by default, or raise when `strict_types=True`) |
 | `evaluate(gold, extracted, schema)` | Evaluate gold vs extracted using a reviewed eval schema |
 | `register(name, fn, overwrite=False)` | Register a custom comparator |
+
 ---
+
+## License
+
+Apache License 2.0. See [LICENSE](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/LICENSE).
