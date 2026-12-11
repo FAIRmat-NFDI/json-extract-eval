@@ -84,7 +84,7 @@ for path, agg in result.per_field.items():
           f"mismatches={agg.mismatches}  omissions={agg.omissions}")
 ```
 
-For more details, please check examples in [`examples/`](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples).
+For more details, please check [examples](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples).
 ---
 
 ## Key Concepts
