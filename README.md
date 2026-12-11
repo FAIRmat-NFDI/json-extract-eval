@@ -96,9 +96,6 @@ Recall: 0.50
   temperature: score=0.00  matches=0  mismatches=2  omissions=0
 ```
 
-`temperature` scores 0 because numbers are compared exactly by default. Step 2 is where
-you would add a tolerance.
-
 If you already have a JSON Schema, start from `resolve_schema_references(schema)` instead
 of `infer_schema(gold)`.
 
