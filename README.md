@@ -262,27 +262,18 @@ Use `overwrite=True` to replace an existing registration:
 
 ### Container Comparators
 
-A comparator can also sit on an **object or array node**. The node is then scored as one
-unit: the comparator receives the whole value on each side (the full dict or list), decides
-however it likes, and returns a single result for that node. Use this when the unit of
-correctness is the whole object, or when the parts you want to compare together live at
-different depths (`person.full_name.surname` and `person.nickname`).
+A comparator can also sit on an **object or array node**. It then receives the whole dict
+or list on each side and returns one result, and the node counts as **one field** in
+precision, recall and F1. Its children are not scored individually, and any `x-eval-*`
+keys on them are ignored.
 
-For a worked example, see "Fix 6: A Comparator on a Container Node" in
-[`examples/02_example_customize.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb).
+Use this when the whole object is the unit of correctness. To couple only a few sibling
+fields, use a compound comparator (below).
 
-What this means for everything below that node:
-
-- Its children are never scored individually. Any `x-eval-compare`, `x-eval-transform` or
-  `x-eval-skip` on them is ignored, and they do not need a comparator to parse.
-- The node counts as **one field** in precision, recall and F1. A wrong object is one
-  mismatch; an object missing from extracted is one omission; one that gold lacks is one
-  hallucination. It never expands into per-property results.
-- The comparator receives raw values. Normalisation belongs inside the function.
-
-Contrast with a **compound comparator** (below), which couples a few *sibling* leaves while
-the other fields in the same object keep their own comparators and results. See the last
-section of [`examples/05_example_compound.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) for the two side by side.
+See "Fix 6: A Comparator on a Container Node" in
+[`examples/02_example_customize.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb), and the last
+section of [`examples/05_example_compound.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) for the
+two side by side.
 
 ### Batch Comparators
 
