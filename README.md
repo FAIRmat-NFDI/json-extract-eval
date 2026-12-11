@@ -268,23 +268,8 @@ however it likes, and returns a single result for that node. Use this when the u
 correctness is the whole object, or when the parts you want to compare together live at
 different depths (`person.full_name.surname` and `person.nickname`).
 
-```python
-def compare_person(gold, extracted, params):
-    # gold / extracted are the complete dicts under "person"
-    same_name = gold["full_name"] == extracted["full_name"]
-    same_nick = gold.get("nickname", "").lower() == extracted.get("nickname", "").lower()
-    return ComparatorResult(score=1.0 if same_name and same_nick else 0.0, comparator="person")
-
-register("person", compare_person)
-```
-
-```json
-"person": {
-  "type": "object",
-  "x-eval-compare": "person",
-  "properties": {"full_name": {"type": "object", "properties": {...}}, "nickname": {"type": "string"}}
-}
-```
+For a worked example, see "Fix 6: A Comparator on a Container Node" in
+[`examples/02_example_customize.ipynb`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb).
 
 What this means for everything below that node:
 
