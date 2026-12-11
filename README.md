@@ -417,25 +417,6 @@ fields your extractor struggles with.
 
 ---
 
-## Examples
-
-Step-by-step Jupyter notebooks in [`examples/`](https://github.com/FAIRmat-NFDI/json-extract-eval/tree/main/examples):
-
-| Example | What it covers |
-|---------|---------------|
-| [`00_example_schema`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/00_example_schema.ipynb) | Getting a resolved schema (infer from gold or resolve existing schema) |
-| [`01_example_simple`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/01_example_simple.ipynb) | Simplest evaluation -- 3 steps, no customization |
-| [`02_example_customize`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/02_example_customize.ipynb) | Customizing the eval schema (oneof, tolerance, transforms, skip, custom comparator) |
-| [`03_example_arrays`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/03_example_arrays.ipynb) | Array alignment (ordered, key-field, Hungarian) |
-| [`04_example_semantic`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/04_example_semantic.ipynb) | Batch comparators and the LLM semantic judge |
-| [`05_example_compound`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/05_example_compound.ipynb) | Compound comparators (grouping sibling fields), and when to use a container comparator instead |
-| [`06_example_postprocess`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/06_example_postprocess.ipynb) | Post-processing: null and empty-value policy with `reclassify_nulls` |
-| [`07_example_empty_values`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/07_example_empty_values.ipynb) | Empty values: transforms, a nullable comparator, and the post-handler side by side |
-| [`miscellaneous/example_polymorphic_fields`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_polymorphic_fields.ipynb) | Polymorphic (multi-type) fields and resolving `anyOf` schemas |
-| [`miscellaneous/example_type_defaults`](https://github.com/FAIRmat-NFDI/json-extract-eval/blob/main/examples/miscellaneous/example_type_defaults.ipynb) | Changing the default comparator for a whole JSON type with `set_type_default` |
-
----
-
 ## API Reference
 
 | Function | Purpose |
